@@ -1,0 +1,375 @@
+@import 'tailwindcss';
+
+/*
+ * 深海主题设计变量
+ * Tailwind v4 会把 @theme 里的变量输出为 :root 上的 CSS 变量，并生成对应工具类（如 bg-abyss-900、text-accent）。
+ * 强调色 --color-accent 在运行时由「站点设置」覆盖（见 src/lib/theme.ts）。
+ */
+@theme {
+  --color-abyss-950: #04111d;
+  --color-abyss-900: #061a2b;
+  --color-abyss-850: #082236;
+  --color-abyss-800: #0b2a44;
+  --color-abyss-700: #12385a;
+  --color-abyss-600: #1b4a72;
+
+  --color-foam: #e6f1f8;
+  --color-mist: #a9c1d3;
+  --color-haze: #8ba6ba;
+
+  --color-accent: #2dd4bf;
+  --color-accent-ink: #04131f;
+  --color-coral: #ff8c7a;
+  --color-sand: #f7c98b;
+  --color-danger: #ff7b7b;
+
+  --font-sans:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'PingFang SC',
+    'Microsoft YaHei', monospace;
+
+  --container-content: 75rem;
+  --ease-tide: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-tide: tide 26s linear infinite;
+  --animate-tide-slow: tide 38s linear infinite;
+  --animate-sonar: sonar 4.8s var(--ease-tide) infinite;
+
+  @keyframes tide {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes sonar {
+    0% {
+      transform: scale(0.92);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    min-height: 100%;
+    background-color: var(--color-abyss-900);
+    /* 页面越往下越「深」：#0B2A44 → #061A2B */
+    background-image: linear-gradient(
+      180deg,
+      var(--color-abyss-800) 0%,
+      var(--color-abyss-850) 45%,
+      var(--color-abyss-900) 100%
+    );
+    background-repeat: no-repeat;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--color-foam);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* 锚点跳转时给吸顶导航留出空间 */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+    color: var(--color-foam);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* 毛玻璃面板：吸顶导航、移动端菜单 */
+  .glass {
+    background-color: rgb(6 26 43 / 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* ---------- Markdown 正文 ---------- */
+  .md {
+    color: var(--color-foam);
+    font-size: 1rem;
+    line-height: 1.85;
+    overflow-wrap: break-word;
+  }
+
+  .md > * + * {
+    margin-top: 1.1em;
+  }
+
+  .md h1,
+  .md h2,
+  .md h3,
+  .md h4 {
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .md h1 {
+    font-size: 1.75rem;
+  }
+
+  .md h2 {
+    margin-top: 2.2em;
+    padding-bottom: 0.45em;
+    border-bottom: 1px solid rgb(230 241 248 / 0.09);
+    font-size: 1.45rem;
+  }
+
+  .md h3 {
+    margin-top: 1.8em;
+    font-size: 1.18rem;
+  }
+
+  .md h4 {
+    margin-top: 1.5em;
+    font-size: 1.05rem;
+  }
+
+  .md a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .md a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .md strong {
+    color: #fff;
+    font-weight: 650;
+  }
+
+  .md ul,
+  .md ol {
+    padding-left: 1.4em;
+  }
+
+  .md ul {
+    list-style: disc;
+  }
+
+  .md ol {
+    list-style: decimal;
+  }
+
+  .md li + li {
+    margin-top: 0.35em;
+  }
+
+  .md li > ul,
+  .md li > ol {
+    margin-top: 0.35em;
+  }
+
+  .md li::marker {
+    color: var(--color-accent);
+  }
+
+  /* GFM 任务列表 */
+  .md ul.contains-task-list {
+    list-style: none;
+    padding-left: 0.2em;
+  }
+
+  .md input[type='checkbox'] {
+    margin-right: 0.5em;
+    accent-color: var(--color-accent);
+    vertical-align: -0.1em;
+  }
+
+  .md blockquote {
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: color-mix(in oklab, var(--color-accent) 7%, transparent);
+    padding: 0.7em 1em;
+    color: var(--color-mist);
+  }
+
+  .md code:not(pre code) {
+    border-radius: 0.35rem;
+    background: rgb(230 241 248 / 0.08);
+    padding: 0.15em 0.4em;
+    color: var(--color-sand);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  .md pre {
+    overflow-x: auto;
+    border: 1px solid rgb(230 241 248 / 0.08);
+    border-radius: 0.75rem;
+    background: var(--color-abyss-950);
+    padding: 1rem 1.1rem;
+    color: #d6e6f2;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+
+  .md pre code {
+    font-family: inherit;
+  }
+
+  .md table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+  }
+
+  .md th,
+  .md td {
+    border: 1px solid rgb(230 241 248 / 0.1);
+    padding: 0.5em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .md th {
+    background: rgb(230 241 248 / 0.05);
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .md hr {
+    border: 0;
+    border-top: 1px solid rgb(230 241 248 / 0.1);
+    margin: 2em 0;
+  }
+
+  .md img {
+    max-width: 100%;
+    border-radius: 0.75rem;
+  }
+
+  /* ---------- 代码高亮（highlight.js 语法类名，深海配色，均满足 AA 对比度） ---------- */
+  .hljs-comment,
+  .hljs-quote {
+    color: #7f99ad;
+    font-style: italic;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-built_in,
+  .hljs-doctag {
+    color: #5eead4;
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-template-tag,
+  .hljs-template-variable,
+  .hljs-addition {
+    color: var(--color-sand);
+  }
+
+  .hljs-number,
+  .hljs-literal,
+  .hljs-symbol,
+  .hljs-bullet {
+    color: #ff9e8a;
+  }
+
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-section,
+  .hljs-name {
+    color: #7dd3fc;
+  }
+
+  .hljs-type,
+  .hljs-title.class_,
+  .hljs-selector-class,
+  .hljs-selector-id {
+    color: #a7f3d0;
+  }
+
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-property,
+  .hljs-variable,
+  .hljs-params {
+    color: #bfdbfe;
+  }
+
+  .hljs-meta,
+  .hljs-meta .hljs-keyword {
+    color: #8ba6ba;
+  }
+
+  .hljs-deletion {
+    color: #ffb4b4;
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 700;
+  }
+}
+
+/* 打印（简历页「打印 / 另存为 PDF」）：白底黑字，隐藏导航、背景与按钮 */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  html {
+    background-image: none !important;
+  }
+}

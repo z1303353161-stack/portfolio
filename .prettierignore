@@ -1,0 +1,7 @@
+dist
+coverage
+node_modules
+smoke-screenshots
+package-lock.json
+public/404.html
+*.md
