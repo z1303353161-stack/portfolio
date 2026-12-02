@@ -176,7 +176,8 @@ export function MarkdownEditor({
           />
           {effectiveMode !== 'edit' && (
             <div
-              aria-label="预览"
+              role="region"
+              aria-label="Markdown 预览"
               className="relative max-h-[70vh] min-h-[24rem] overflow-y-auto px-5 py-4"
             >
               {deferred.trim() ? (

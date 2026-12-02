@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import { loadSiteData } from './context/site-data'
+import { applyAccentColor } from './lib/theme'
 import './index.css'
 
 /** 路由前缀与 Vite 的 base 保持一致（GitHub Pages 项目站点部署在 /<仓库名>/ 下） */
@@ -13,6 +14,8 @@ async function bootstrap() {
   try {
     // 先读出站点数据再渲染，首屏不会出现「加载中」闪烁
     const initialData = await loadSiteData()
+    // 在第一次渲染前就应用保存的强调色，避免先闪一下默认颜色
+    applyAccentColor(initialData.settings.accentColor)
     root.render(
       <StrictMode>
         <BrowserRouter basename={basename}>
