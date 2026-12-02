@@ -65,7 +65,8 @@ export function parseFrontmatter(raw: string): ParsedMarkdown {
   if (end === -1) return { data: {}, content: text }
 
   const header = text.slice(4, end)
-  const content = text.slice(end + 4).replace(/^[ \t]*\n/, '')
+  // 去掉结束分隔线所在行剩余部分以及正文前的空行
+  const content = text.slice(end + 4).replace(/^(?:[ \t]*\n)+/, '')
   const data: Record<string, FrontmatterValue> = {}
   let listKey: string | null = null
 
