@@ -60,7 +60,7 @@ export default function PostDetailPage() {
               </li>
             ))}
           </ul>
-          <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-white sm:text-[2.6rem] sm:leading-[1.2]">
+          <h1 className="mt-5 text-[1.75rem] font-bold leading-snug tracking-tight text-white sm:text-[2.6rem] sm:leading-[1.2]">
             {post.title}
           </h1>
           <p className="mt-5 text-lg leading-8 text-mist">{post.summary}</p>

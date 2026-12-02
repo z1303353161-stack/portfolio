@@ -41,7 +41,7 @@ function StatCard({
   return (
     <Link
       to={to}
-      className="rounded-xl border border-white/[0.08] bg-abyss-900 p-5 transition-colors hover:border-accent/40"
+      className="rounded-xl border border-white/[0.08] bg-abyss-900 p-4 transition-colors hover:border-accent/40 sm:p-5"
     >
       <p className="text-sm text-mist">{label}</p>
       <p className="mt-2 text-3xl font-semibold tabular-nums text-white">{value}</p>
@@ -96,7 +96,7 @@ export default function DashboardPage() {
     <>
       <PageHeader title="仪表盘" description="内容概览和常用操作。前台的所有内容都在这里维护。" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="项目"
           value={projects.length}
@@ -158,7 +158,7 @@ export default function DashboardPage() {
                       {post.title}
                     </Link>
                     <p className="text-xs text-haze" title={formatDateTime(post.updatedAt)}>
-                      {formatRelative(post.updatedAt)}更新
+                      更新于 {formatRelative(post.updatedAt)}
                     </p>
                   </div>
                   <Badge tone={post.published ? 'accent' : 'warning'}>
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                       {project.title}
                     </Link>
                     <p className="text-xs text-haze" title={formatDateTime(project.updatedAt)}>
-                      {formatRelative(project.updatedAt)}更新
+                      更新于 {formatRelative(project.updatedAt)}
                     </p>
                   </div>
                   {project.featured && <Badge tone="accent">精选</Badge>}

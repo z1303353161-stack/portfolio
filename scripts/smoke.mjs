@@ -15,6 +15,7 @@
  *   node scripts/smoke.mjs --url=http://localhost:5174   # 检查已在运行的开发服务器
  *   node scripts/smoke.mjs --only=front --widths=375     # 只测前台、只测 375 宽度
  *   node scripts/smoke.mjs --screenshots            # 保存截图到 smoke-screenshots/
+ *   node scripts/smoke.mjs --a11y=false             # 跳过 axe 无障碍检查
  *
  * 环境变量：BASE_PATH（与构建时一致，默认 /）、CHROME_PATH（默认 macOS 系统 Chrome）。
  * 只占用 4174 端口，结束后关闭服务器和浏览器。
@@ -49,6 +50,28 @@ const WIDTHS = (args.widths ?? '1440,768,375').split(',').map(Number)
 const ONLY = args.only ?? 'all'
 const SCREENSHOTS = args.screenshots === 'true'
 const SHOT_DIR = path.join(ROOT, 'smoke-screenshots')
+const A11Y = args.a11y !== 'false'
+const AXE_SOURCE = path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js')
+
+/** 无障碍检查覆盖的页面（axe-core，WCAG 2.1 A / AA 规则） */
+const A11Y_FRONT_ROUTES = [
+  '',
+  'projects',
+  'projects/picpick',
+  'blog',
+  'blog/prd-tech-design-agents-md',
+  'resume',
+  'this-page-does-not-exist',
+]
+const A11Y_ADMIN_ROUTES = [
+  'admin',
+  'admin/profile',
+  'admin/skills',
+  'admin/projects',
+  'admin/posts/post-prd-tech-design-agents-md/edit',
+  'admin/messages',
+  'admin/settings',
+]
 
 const FRONT_ROUTES = [
   '',
@@ -342,6 +365,99 @@ async function deepLinks(page, baseUrl, mode) {
   }
 }
 
+/** 用 axe-core 检查无障碍问题，严重（serious / critical）的问题计为失败 */
+async function a11yAudit(page, baseUrl, mode, width) {
+  const routes = [
+    ...(ONLY !== 'admin' ? A11Y_FRONT_ROUTES : []),
+    ...(ONLY !== 'front' ? A11Y_ADMIN_ROUTES : []),
+  ]
+  for (const route of routes) {
+    const problems = await visit(page, `${baseUrl}${BASE}${route}`, mode)
+    try {
+      await page.addScriptTag({ path: AXE_SOURCE })
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+          resultTypes: ['violations'],
+        })
+        return result.violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            help: v.help,
+            nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+          }))
+      })
+      for (const v of violations) {
+        problems.push(`[${v.impact}] ${v.id}：${v.help}；例如 ${v.nodes.join('，')}`)
+      }
+    } catch (error) {
+      problems.push(`无障碍检查失败: ${error.message}`)
+    }
+    record(`[${mode}] ${width}px 无障碍（axe · WCAG 2.1 AA） /${route}`, problems)
+  }
+}
+
+/** 键盘与动效：跳转链接、移动端菜单、减少动态效果 */
+async function interactionChecks(page, baseUrl, mode) {
+  // 1. 键盘：第一次按 Tab 聚焦「跳到主要内容」，回车后焦点进入主内容区
+  {
+    await page.setViewport({ width: 1440, height: 900 })
+    const problems = await visit(page, `${baseUrl}${BASE}`, mode)
+    await page.keyboard.press('Tab')
+    const first = await page.evaluate(() => document.activeElement?.textContent?.trim())
+    if (first !== '跳到主要内容')
+      problems.push(`第一次 Tab 应聚焦「跳到主要内容」，实际为「${first}」`)
+    await page.keyboard.press('Enter')
+    await page
+      .waitForFunction(() => document.activeElement?.id === 'main', { timeout: 3000 })
+      .catch(() => {
+        problems.push('按回车后焦点没有进入主内容区')
+      })
+    record(`[${mode}] 键盘：跳到主要内容`, problems)
+  }
+
+  // 2. 移动端汉堡菜单：打开后显示导航，Esc 关闭
+  {
+    await page.setViewport({ width: 375, height: 800 })
+    const problems = await visit(page, `${baseUrl}${BASE}`, mode)
+    try {
+      await page.click('button[aria-controls="mobile-menu"]')
+      await page.waitForSelector('#mobile-menu a', { visible: true, timeout: 3000 })
+      const expanded = await page.$eval('button[aria-controls="mobile-menu"]', (b) =>
+        b.getAttribute('aria-expanded'),
+      )
+      if (expanded !== 'true') problems.push('打开菜单后 aria-expanded 应为 true')
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('#mobile-menu', { hidden: true, timeout: 3000 })
+    } catch (error) {
+      problems.push(`移动端菜单异常: ${error.message}`)
+    }
+    record(`[${mode}] 375px 移动端菜单：打开 / Esc 关闭`, problems)
+  }
+
+  // 3. 减少动态效果：声呐波纹隐藏、波浪停止
+  {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+    const problems = await visit(page, `${baseUrl}${BASE}`, mode)
+    const state = await page.evaluate(() => ({
+      sonar: [...document.querySelectorAll('.animate-sonar')].map(
+        (el) => getComputedStyle(el).display,
+      ),
+      waves: [...document.querySelectorAll('[class*="animate-tide"]')].map(
+        (el) => getComputedStyle(el).animationName,
+      ),
+    }))
+    if (state.sonar.some((display) => display !== 'none'))
+      problems.push('减少动态效果时声呐波纹应隐藏')
+    if (state.waves.some((name) => name !== 'none')) problems.push('减少动态效果时波浪应停止')
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    record(`[${mode}] 减少动态效果：动画停止`, problems)
+  }
+}
+
 async function runSuite(browser, baseUrl, mode) {
   console.log(
     `\n▶ ${mode === 'pages' ? 'GitHub Pages 模拟服务器' : mode === 'preview' ? 'vite preview' : baseUrl}（BASE_PATH=${BASE}）`,
@@ -360,6 +476,13 @@ async function runSuite(browser, baseUrl, mode) {
         for (const route of ADMIN_ROUTES) await checkRoute(page, baseUrl, route, width, mode)
       }
     }
+    if (A11Y) {
+      for (const width of [WIDTHS[0], WIDTHS.at(-1)].filter((w, i, all) => all.indexOf(w) === i)) {
+        await page.setViewport({ width, height: 900 })
+        await a11yAudit(page, baseUrl, mode, width)
+      }
+    }
+    if (ONLY !== 'admin') await interactionChecks(page, baseUrl, mode)
     if (ONLY === 'all') {
       await page.setViewport({ width: 1440, height: 900 })
       await contactFlow(page, baseUrl, mode)

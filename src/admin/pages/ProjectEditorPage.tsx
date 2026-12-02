@@ -37,7 +37,7 @@ function emptyProject(order: number): ProjectInput {
     cover: { motif: 'code', palette: 'lagoon' },
     featured: false,
     order,
-    content: '## 做了什么\n\n\n## 主要功能\n\n- \n\n## 实现思路\n\n',
+    content: '## 做了什么\n\n\n## 实现思路\n\n\n## 涉及的知识点\n\n',
   }
 }
 

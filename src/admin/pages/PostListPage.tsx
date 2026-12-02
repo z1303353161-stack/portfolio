@@ -156,7 +156,7 @@ export default function PostListPage() {
                 <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-haze">
                   <span>{formatDate(post.date)}</span>
                   <span>约 {readingMinutes(post.content)} 分钟</span>
-                  <span>{formatRelative(post.updatedAt)}更新</span>
+                  <span>更新于 {formatRelative(post.updatedAt)}</span>
                   <span className="truncate">{post.tags.join(' / ')}</span>
                 </p>
               </div>

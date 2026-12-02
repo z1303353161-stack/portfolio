@@ -43,10 +43,8 @@ export function SkillsSection() {
                       <TechIcon name={skill.icon} className="size-[18px]" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-foam">{skill.name}</p>
-                      {skill.note && (
-                        <p className="truncate text-xs leading-5 text-haze">{skill.note}</p>
-                      )}
+                      <p className="font-medium leading-6 text-foam">{skill.name}</p>
+                      {skill.note && <p className="text-xs leading-5 text-haze">{skill.note}</p>}
                     </div>
                     <LevelMeter level={skill.level} />
                   </li>

@@ -304,6 +304,13 @@
     color: var(--color-foam);
   }
 
+  /* 可聚焦的代码块 / 表格容器：键盘聚焦时显示清晰的焦点框 */
+  .md pre:focus-visible,
+  .md .md-table:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
   /* 宽表格在小屏幕上横向滚动，不撑破页面 */
   .md .md-table {
     position: relative;

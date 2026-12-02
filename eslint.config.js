@@ -22,6 +22,11 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
+      // 可横向滚动的代码块（pre）和表格容器（role="region"）需要能被键盘聚焦
+      'jsx-a11y-x/no-noninteractive-tabindex': [
+        'error',
+        { tags: ['pre'], roles: ['tabpanel', 'region'] },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },

@@ -37,7 +37,7 @@ const components: Components = {
   table({ node: _node, ...rest }) {
     // 宽表格在手机上横向滚动，不撑破页面
     return (
-      <div className="md-table">
+      <div className="md-table" role="region" aria-label="表格（可横向滚动）" tabIndex={0}>
         <table {...rest} />
       </div>
     )

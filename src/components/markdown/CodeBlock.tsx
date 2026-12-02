@@ -61,7 +61,8 @@ export function CodeBlock({ node, children, ...rest }: ComponentProps<'pre'> & E
           <span className="sr-only">{languageName}代码</span>
         </button>
       </div>
-      <pre ref={preRef} {...rest}>
+      {/* 代码过长时横向滚动，tabIndex 让键盘用户也能聚焦后用方向键滚动 */}
+      <pre ref={preRef} tabIndex={0} {...rest}>
         {children}
       </pre>
     </div>
