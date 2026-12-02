@@ -1,6 +1,7 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
+import { PageLoader } from '@/components/ui/PageLoader'
 import { ConfirmProvider, ToastProvider } from '@/context/FeedbackProvider'
 import type { SiteData } from '@/context/site-data'
 import { SiteDataProvider } from '@/context/SiteDataProvider'
@@ -13,6 +14,8 @@ import ProjectsPage from '@/pages/ProjectsPage'
 const ProjectDetailPage = lazy(() => import('@/pages/ProjectDetailPage'))
 const PostDetailPage = lazy(() => import('@/pages/PostDetailPage'))
 const ResumePage = lazy(() => import('@/pages/ResumePage'))
+// 后台单独打包：只有访问 /admin 时才下载
+const AdminApp = lazy(() => import('@/admin/AdminApp'))
 
 export default function App({ initialData }: { initialData: SiteData }) {
   return (
@@ -29,6 +32,20 @@ export default function App({ initialData }: { initialData: SiteData }) {
               <Route path="resume" element={<ResumePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
+            <Route
+              path="admin/*"
+              element={
+                <Suspense
+                  fallback={
+                    <div className="min-h-screen bg-abyss-950">
+                      <PageLoader label="正在加载后台" />
+                    </div>
+                  }
+                >
+                  <AdminApp />
+                </Suspense>
+              }
+            />
           </Routes>
         </ConfirmProvider>
       </ToastProvider>
