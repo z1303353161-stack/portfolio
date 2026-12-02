@@ -1,0 +1,76 @@
+# 推送到 main 分支后自动构建并部署到 GitHub Pages。
+# 首次使用前：仓库 Settings → Pages → Build and deployment → Source 选择「GitHub Actions」。
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只进行一次部署；新的推送不会打断正在进行的部署
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 计算部署子路径 BASE_PATH
+        id: base
+        run: |
+          # 仓库名以 .github.io 结尾 → 用户站点，部署在根路径 /
+          # 其他仓库 → 项目站点，部署在 /<仓库名>/
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [[ "$repo" == *.github.io ]]; then
+            echo "path=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/${repo}/" >> "$GITHUB_OUTPUT"
+          fi
+          echo "BASE_PATH 将使用：$(tail -n 1 "$GITHUB_OUTPUT")"
+
+      - name: 代码规范与单元测试
+        run: |
+          npm run lint
+          npm run test
+
+      - name: 类型检查与构建
+        run: npm run build
+        env:
+          BASE_PATH: ${{ steps.base.outputs.path }}
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v6
+
+      - name: 上传构建产物
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -72,6 +72,22 @@ export default defineConfig({
     port: 4174,
     strictPort: true,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // 把几乎不变的第三方库单独成包：网站内容更新后，浏览器仍能复用这部分缓存
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|cookie-es|@remix-run)[\\/]/,
+            },
+            { name: 'zod', test: /node_modules[\\/]zod[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>正在跳转…</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      /*
+       * 单页应用在 GitHub Pages 上的深链接支持（spa-github-pages 方案，MIT 许可：
+       * https://github.com/rafgraph/spa-github-pages）
+       *
+       * GitHub Pages 只认真实文件，直接打开 /portfolio/blog/xxx 找不到文件时会返回本页面。
+       * 这里把路径编码进查询参数后跳回首页：/portfolio/?/blog/xxx，
+       * 再由 index.html 里的脚本还原成原来的地址，交给 React Router 渲染。
+       *
+       * pathSegmentsToKeep 是部署路径的段数：'/' 为 0，'/portfolio/' 为 1。
+       * 构建时 vite.config.ts 里的插件会根据 BASE_PATH 自动替换下面的占位符。
+       */
+      var pathSegmentsToKeep = Number('__PATH_SEGMENTS_TO_KEEP__') || 0
+      var l = window.location
+      l.replace(
+        l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          l.pathname
+            .split('/')
+            .slice(0, 1 + pathSegmentsToKeep)
+            .join('/') +
+          '/?/' +
+          l.pathname
+            .slice(1)
+            .split('/')
+            .slice(pathSegmentsToKeep)
+            .join('/')
+            .replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash,
+      )
+    </script>
+  </head>
+  <body style="background: #0b2a44; color: #e6f1f8; font-family: sans-serif">
+    <noscript>页面不存在，或者需要启用 JavaScript 才能访问。</noscript>
+  </body>
+</html>

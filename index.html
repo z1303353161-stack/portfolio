@@ -10,6 +10,24 @@
     />
     <meta name="theme-color" content="#0B2A44" />
     <title>赵颖涵的作品集</title>
+    <!--
+      spa-github-pages：404.html 会把深链接编码成 /?/blog/xxx 跳回这里，
+      在 React 启动前用 history.replaceState 还原成真实地址（不会产生新的历史记录）
+    -->
+    <script>
+      ;(function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&')
+            })
+            .join('?')
+          window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash)
+        }
+      })(window.location)
+    </script>
     <!-- 在样式表加载前先铺上深海底色，避免白屏闪烁 -->
     <style>
       html {
