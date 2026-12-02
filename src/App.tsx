@@ -12,6 +12,7 @@ import ProjectsPage from '@/pages/ProjectsPage'
 // 详情页依赖 Markdown 渲染与代码高亮，按需加载，首页不需要下载这部分代码
 const ProjectDetailPage = lazy(() => import('@/pages/ProjectDetailPage'))
 const PostDetailPage = lazy(() => import('@/pages/PostDetailPage'))
+const ResumePage = lazy(() => import('@/pages/ResumePage'))
 
 export default function App({ initialData }: { initialData: SiteData }) {
   return (
@@ -25,6 +26,7 @@ export default function App({ initialData }: { initialData: SiteData }) {
               <Route path="projects/:slug" element={<ProjectDetailPage />} />
               <Route path="blog" element={<BlogPage />} />
               <Route path="blog/:slug" element={<PostDetailPage />} />
+              <Route path="resume" element={<ResumePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

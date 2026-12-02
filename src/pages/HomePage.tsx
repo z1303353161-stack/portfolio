@@ -1,4 +1,5 @@
 import { AboutSection } from '@/components/home/AboutSection'
+import { ContactSection } from '@/components/home/ContactSection'
 import { FeaturedProjects } from '@/components/home/FeaturedProjects'
 import { Hero } from '@/components/home/Hero'
 import { LatestPosts } from '@/components/home/LatestPosts'
@@ -14,6 +15,7 @@ export default function HomePage() {
       <SkillsSection />
       <FeaturedProjects />
       <LatestPosts />
+      <ContactSection />
     </>
   )
 }
