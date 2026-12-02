@@ -173,7 +173,7 @@ function SkillEditor({ state, onClose }: { state: NonNullable<EditorState>; onCl
     event.preventDefault()
     const data = form.validate()
     if (!data) {
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     const result =

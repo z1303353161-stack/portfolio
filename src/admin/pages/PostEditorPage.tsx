@@ -103,7 +103,7 @@ function PostForm({
     const data = form.validate()
     if (!data) {
       toast.error('有字段没有填写正确，请检查标红的地方')
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     const successText = data.published ? '文章已保存并发布' : '草稿已保存'

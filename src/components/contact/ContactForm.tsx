@@ -6,6 +6,7 @@ import { inputClass } from '@/components/form/styles'
 import { buttonClass } from '@/components/ui/button'
 import { useSiteData } from '@/context/site-data'
 import { useZodForm } from '@/hooks/useZodForm'
+import { focusFirstInvalid } from '@/lib/focus'
 import { messageInputSchema } from '@/lib/schemas'
 import { buildMailto, openMailto } from '@/lib/utils'
 import type { MessageInput } from '@/types'
@@ -37,10 +38,7 @@ export function ContactForm() {
     event.preventDefault()
     const data = form.validate()
     if (!data) {
-      // 把焦点移到第一个出错的输入框
-      requestAnimationFrame(() =>
-        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      )
+      focusFirstInvalid(formRef.current)
       return
     }
     setStatus({ state: 'submitting' })

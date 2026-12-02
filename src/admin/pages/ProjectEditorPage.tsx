@@ -111,7 +111,7 @@ function ProjectForm({
     const data = form.validate()
     if (!data) {
       toast.error('有字段没有填写正确，请检查标红的地方')
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     if (projectId) {

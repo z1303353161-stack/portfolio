@@ -38,7 +38,7 @@ function ProfileForm({ initial }: { initial: Profile }) {
     const data = form.validate()
     if (!data) {
       toast.error('有字段没有填写正确，请检查标红的地方')
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     const result = await run(() => api.profile.update(data), { success: '个人信息已保存' })

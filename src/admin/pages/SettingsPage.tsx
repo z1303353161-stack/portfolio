@@ -75,7 +75,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
     const data = form.validate()
     if (!data) {
       toast.error('有字段没有填写正确，请检查标红的地方')
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     const result = await run(() => api.settings.update(data), { success: '站点设置已保存' })
@@ -244,7 +244,7 @@ function PasswordForm() {
     event.preventDefault()
     const data = form.validate()
     if (!data) {
-      focusFirstInvalid()
+      focusFirstInvalid(event.currentTarget as HTMLFormElement)
       return
     }
     const result = await run(() => api.auth.changePassword(data.current, data.next), {

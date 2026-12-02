@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { z } from 'zod'
 import { toFieldErrors } from '@/lib/schemas'
 
@@ -31,7 +32,8 @@ export function useZodForm<S extends z.ZodType>(schema: S, initial: z.input<S>) 
   const validate = useCallback((): z.output<S> | null => {
     const result = schema.safeParse(values)
     if (!result.success) {
-      setErrors(toFieldErrors(result.error))
+      // 同步渲染出错误状态（aria-invalid），调用方可以立刻把焦点移到第一个出错的字段
+      flushSync(() => setErrors(toFieldErrors(result.error)))
       return null
     }
     setErrors({})

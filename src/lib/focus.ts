@@ -34,9 +34,7 @@ export function trapFocus(event: KeyboardEvent, container: HTMLElement | null): 
   }
 }
 
-/** 表单校验失败后，把焦点移到第一个出错的字段（等 React 把错误状态渲染出来再聚焦） */
-export function focusFirstInvalid(container: ParentNode = document): void {
-  requestAnimationFrame(() =>
-    container.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-  )
+/** 表单校验失败后，把焦点移到第一个出错的字段（useZodForm 的 validate 已同步渲染出 aria-invalid） */
+export function focusFirstInvalid(container: ParentNode | null = document): void {
+  container?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
 }
