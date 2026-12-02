@@ -52,6 +52,22 @@ export default defineConfig({
     port: 5174,
     strictPort: true,
   },
+  // 详情页和后台是懒加载的，提前预构建它们的依赖，开发时第一次打开不会触发依赖重新优化
+  optimizeDeps: {
+    include: [
+      'react-markdown',
+      'remark-gfm',
+      'remark-parse',
+      'rehype-slug',
+      'unified',
+      'lowlight',
+      'github-slugger',
+      'hast-util-to-string',
+      'mdast-util-to-string',
+      'unist-util-visit',
+      'highlight.js/lib/languages/*',
+    ],
+  },
   preview: {
     port: 4174,
     strictPort: true,

@@ -96,6 +96,13 @@
     scroll-margin-top: 5.5rem;
   }
 
+  /* 中文段落避免最后一行只剩一两个字 */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
   ::selection {
     background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
     color: var(--color-foam);
@@ -253,6 +260,54 @@
 
   .md pre code {
     font-family: inherit;
+  }
+
+  /* 代码块外框：顶部语言栏 + 复制按钮（见 CodeBlock.tsx） */
+  .md .code-block {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(230 241 248 / 0.08);
+    border-radius: 0.75rem;
+    background: var(--color-abyss-950);
+  }
+
+  .md .code-block pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .code-block__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid rgb(230 241 248 / 0.07);
+    padding: 0.3rem 0.4rem 0.3rem 1rem;
+    color: var(--color-haze);
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+  }
+
+  .code-block__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 0.4rem;
+    padding: 0.15rem 0.55rem;
+    color: var(--color-mist);
+    transition: background-color 0.2s;
+  }
+
+  .code-block__copy:hover {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--color-foam);
+  }
+
+  /* 宽表格在小屏幕上横向滚动，不撑破页面 */
+  .md .md-table {
+    position: relative;
+    overflow-x: auto;
   }
 
   .md table {
