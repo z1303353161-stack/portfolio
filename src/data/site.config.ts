@@ -17,7 +17,7 @@ export const siteConfig = {
   /** 联系邮箱，留空则不显示 */
   email: '',
   /** GitHub 用户名（不是完整链接），留空则不显示 */
-  githubUsername: '',
+  githubUsername: 'z1303353161-stack',
   /** 强调色 */
   accentColor: '#2DD4BF',
   /** 其他社交链接，例如 { id: 'link-juejin', label: '掘金', url: 'https://juejin.cn/user/xxx' } */

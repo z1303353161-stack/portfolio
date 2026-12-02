@@ -9,8 +9,8 @@ highlights:
   - 在结果页预览图片，勾选需要的图片
   - 选中的图片统一转换为 PNG，多张打包成 ZIP 下载
   - 配套静态官网介绍功能和安装方式，部署在 GitHub Pages
-repoUrl: ""
-demoUrl: ""
+repoUrl: "https://github.com/z1303353161-stack/picpick"
+demoUrl: "https://z1303353161-stack.github.io/picpick/"
 coverMotif: frame
 coverPalette: lagoon
 featured: true
