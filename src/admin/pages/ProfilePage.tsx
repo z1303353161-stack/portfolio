@@ -4,7 +4,6 @@ import { api } from '@/api'
 import { Avatar } from '@/components/ui/Avatar'
 import { PageLoader } from '@/components/ui/PageLoader'
 import { useToast } from '@/context/feedback'
-import { useBeforeUnload } from '@/hooks/useBeforeUnload'
 import { useZodForm } from '@/hooks/useZodForm'
 import { createId } from '@/lib/crypto'
 import { focusFirstInvalid } from '@/lib/focus'
@@ -18,6 +17,7 @@ import { TagsInput } from '../components/TagsInput'
 import { useAdminQuery } from '../hooks/useAdminQuery'
 import { useAdminTitle } from '../hooks/useAdminTitle'
 import { useApiAction } from '../hooks/useApiAction'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 
 export default function ProfilePage() {
   useAdminTitle('个人信息')
@@ -31,7 +31,7 @@ function ProfileForm({ initial }: { initial: Profile }) {
   const run = useApiAction()
   const toast = useToast()
   const { values, errors, setField } = form
-  useBeforeUnload(form.dirty)
+  useUnsavedChangesGuard(form.dirty)
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()

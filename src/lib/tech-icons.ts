@@ -7,13 +7,11 @@ import {
   siGit,
   siGithub,
   siGithubactions,
-  siGithubpages,
   siGooglechrome,
   siHtml5,
   siJavascript,
   siMarkdown,
   siModelcontextprotocol,
-  siMysql,
   siNodedotjs,
   siPython,
   siReact,
@@ -27,7 +25,10 @@ import {
   type SimpleIcon,
 } from 'simple-icons'
 
-/** 技术品牌图标（simple-icons，CC0），按需引入 */
+/**
+ * 技术品牌图标（simple-icons，CC0），按需引入。
+ * 只收录在 18px 下仍能辨认的图标（MySQL、GitHub Pages 等文字标志在小尺寸下看不清，用通用图标代替）。
+ */
 export const BRAND_ICONS: Record<string, SimpleIcon> = {
   html5: siHtml5,
   css: siCss,
@@ -41,13 +42,11 @@ export const BRAND_ICONS: Record<string, SimpleIcon> = {
   electron: siElectron,
   chrome: siGooglechrome,
   flask: siFlask,
-  mysql: siMysql,
   sqlite: siSqlite,
   nodejs: siNodedotjs,
   git: siGit,
   github: siGithub,
   githubactions: siGithubactions,
-  githubpages: siGithubpages,
   claude: siClaude,
   cursor: siCursor,
   mcp: siModelcontextprotocol,

@@ -3,7 +3,6 @@ import { Download, FileUp, KeyRound, RotateCcw, Save, UploadCloud } from 'lucide
 import { api } from '@/api'
 import { PageLoader } from '@/components/ui/PageLoader'
 import { useConfirm, useToast } from '@/context/feedback'
-import { useBeforeUnload } from '@/hooks/useBeforeUnload'
 import { useZodForm } from '@/hooks/useZodForm'
 import { contrastRatio, INK_DARK, INK_LIGHT, PAGE_BACKGROUND, readableInk } from '@/lib/color'
 import { createId } from '@/lib/crypto'
@@ -20,6 +19,7 @@ import { adminButton } from '../components/styles'
 import { useAdminQuery } from '../hooks/useAdminQuery'
 import { useAdminTitle } from '../hooks/useAdminTitle'
 import { useApiAction } from '../hooks/useApiAction'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 
 export default function SettingsPage() {
   useAdminTitle('站点设置')
@@ -68,7 +68,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const { values, errors, setField } = form
   const run = useApiAction()
   const toast = useToast()
-  useBeforeUnload(form.dirty)
+  useUnsavedChangesGuard(form.dirty)
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()

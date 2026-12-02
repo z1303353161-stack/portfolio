@@ -90,16 +90,18 @@ export function Footer() {
           </ul>
         </div>
       </Container>
-      <Container className="flex flex-col gap-2 border-t border-white/5 py-6 text-xs text-haze sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {YEAR} {profile.name}
-        </p>
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span>使用 React、TypeScript 与 Vite 构建</span>
-          <Link to="/admin" className="hover:text-foam">
-            后台管理
-          </Link>
-        </p>
+      <Container>
+        <div className="flex flex-col gap-2 border-t border-white/5 py-6 text-xs text-haze sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {YEAR} {profile.name}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>使用 React、TypeScript 与 Vite 构建</span>
+            <Link to="/admin" className="hover:text-foam">
+              后台管理
+            </Link>
+          </p>
+        </div>
       </Container>
     </footer>
   )

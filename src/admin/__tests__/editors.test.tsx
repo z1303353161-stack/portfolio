@@ -107,4 +107,31 @@ describe('后台编辑器', () => {
     const skills = await api.skills.list()
     expect(skills.find((s) => s.name === 'Docker')).toMatchObject({ category: 'tools', level: 1 })
   })
+
+  it('有未保存的修改时点击侧边栏会先确认，可以选择留在本页', async () => {
+    const user = userEvent.setup()
+    await loginAsAdmin()
+    await renderApp('/admin/profile')
+    await screen.findByRole('heading', { name: '个人信息' })
+    const sidebar = screen.getByRole('navigation', { name: '后台导航' })
+
+    // 没有修改时直接跳转
+    await user.click(within(sidebar).getByRole('link', { name: '技能' }))
+    expect(await screen.findByRole('heading', { name: '技能管理' })).toBeInTheDocument()
+
+    await user.click(within(sidebar).getByRole('link', { name: '个人信息' }))
+    await screen.findByRole('heading', { name: '个人信息' })
+    await user.type(screen.getByRole('textbox', { name: /一句话介绍/ }), '（修改）')
+    await user.click(within(sidebar).getByRole('link', { name: '技能' }))
+    expect(await screen.findByRole('alertdialog', { name: '离开当前页面？' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '留在本页' }))
+    expect(screen.getByRole('heading', { name: '个人信息' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /一句话介绍/ })).toHaveValue(
+      '正在学习 Web 全栈开发，对 AI 辅助编程感兴趣。（修改）',
+    )
+
+    await user.click(within(sidebar).getByRole('link', { name: '技能' }))
+    await user.click(await screen.findByRole('button', { name: '离开' }))
+    expect(await screen.findByRole('heading', { name: '技能管理' })).toBeInTheDocument()
+  })
 })

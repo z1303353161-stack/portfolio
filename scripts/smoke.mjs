@@ -437,7 +437,36 @@ async function interactionChecks(page, baseUrl, mode) {
     record(`[${mode}] 375px 移动端菜单：打开 / Esc 关闭`, problems)
   }
 
-  // 3. 减少动态效果：声呐波纹隐藏、波浪停止
+  // 3. 简历打印样式：白底黑字，隐藏导航、页脚、背景和按钮
+  {
+    await page.setViewport({ width: 1440, height: 900 })
+    const problems = await visit(page, `${baseUrl}${BASE}resume`, mode)
+    await page.emulateMediaType('print')
+    const state = await page.evaluate(() => ({
+      header: getComputedStyle(document.querySelector('header')).display,
+      footer: getComputedStyle(document.querySelector('footer')).display,
+      canvas: getComputedStyle(document.querySelector('canvas')).display,
+      printButton: [...document.querySelectorAll('button')].some(
+        (b) =>
+          b.textContent.includes('打印') &&
+          getComputedStyle(b).display !== 'none' &&
+          b.offsetParent !== null,
+      ),
+      background: getComputedStyle(document.body).backgroundColor,
+      htmlImage: getComputedStyle(document.documentElement).backgroundImage,
+    }))
+    await page.emulateMediaType(null)
+    if (state.header !== 'none' || state.footer !== 'none' || state.canvas !== 'none') {
+      problems.push(`打印时导航 / 页脚 / 背景应隐藏：${JSON.stringify(state)}`)
+    }
+    if (state.printButton) problems.push('打印时不应显示「打印」按钮')
+    if (state.htmlImage !== 'none' || !/255, 255, 255/.test(state.background)) {
+      problems.push(`打印时应为白色背景：${state.background} / ${state.htmlImage}`)
+    }
+    record(`[${mode}] 简历打印样式：白底、隐藏导航与背景`, problems)
+  }
+
+  // 4. 减少动态效果：声呐波纹隐藏、波浪停止
   {
     await page.setViewport({ width: 1440, height: 900 })
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])

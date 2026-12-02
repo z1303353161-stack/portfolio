@@ -5,7 +5,6 @@ import { api } from '@/api'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/PageLoader'
 import { useConfirm, useToast } from '@/context/feedback'
-import { useBeforeUnload } from '@/hooks/useBeforeUnload'
 import { useZodForm } from '@/hooks/useZodForm'
 import { toPostInput } from '@/lib/entities'
 import { focusFirstInvalid } from '@/lib/focus'
@@ -22,6 +21,7 @@ import { TagsInput } from '../components/TagsInput'
 import { useAdminQuery } from '../hooks/useAdminQuery'
 import { useAdminTitle } from '../hooks/useAdminTitle'
 import { useApiAction } from '../hooks/useApiAction'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 
 function emptyPost(): PostInput {
   return {
@@ -91,7 +91,7 @@ function PostForm({
   const run = useApiAction()
   const toast = useToast()
   const confirm = useConfirm()
-  useBeforeUnload(form.dirty)
+  useUnsavedChangesGuard(form.dirty)
 
   const onTitleChange = (title: string) => {
     setField('title', title)
